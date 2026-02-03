@@ -1,0 +1,93 @@
+{
+  "baseUrl": "http://localhost:3333",
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/links",
+      "description": "Cria um link encurtado. Se customCode for enviado, valida o formato e garante unicidade.",
+      "requestBody": {
+        "originalUrl": "string (URL válida)",
+        "customCode": "string (opcional, 4-32, [a-zA-Z0-9_-])"
+      },
+      "responses": {
+        "201": "Link criado",
+        "400": "Payload inválido ou customCode mal formatado",
+        "409": "URL encurtada já existente"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/links/:code",
+      "description": "Remove um link pelo código curto.",
+      "pathParams": {
+        "code": "string (4-32, [a-zA-Z0-9_-])"
+      },
+      "responses": {
+        "204": "Removido",
+        "400": "Código inválido",
+        "404": "Link não encontrado"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/links/:code",
+      "description": "Retorna os dados do link e incrementa a contagem de acessos.",
+      "pathParams": {
+        "code": "string (4-32, [a-zA-Z0-9_-])"
+      },
+      "responses": {
+        "200": "Dados do link",
+        "400": "Código inválido",
+        "404": "Link não encontrado"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/links",
+      "description": "Lista links cadastrados com paginação.",
+      "queryParams": {
+        "limit": "number (1-200, default 50)",
+        "offset": "number (>=0, default 0)"
+      },
+      "responses": {
+        "200": "Lista de links",
+        "400": "Parâmetros inválidos"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/links/:code/access",
+      "description": "Incrementa a contagem de acessos de um link e retorna o link atualizado.",
+      "pathParams": {
+        "code": "string (4-32, [a-zA-Z0-9_-])"
+      },
+      "responses": {
+        "200": "Link atualizado",
+        "400": "Código inválido",
+        "404": "Link não encontrado"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/links/export",
+      "description": "Gera CSV com os links e envia para o Cloudflare R2, retornando a URL do arquivo.",
+      "responses": {
+        "200": "URL do CSV",
+        "500": "Exportação CSV não configurada"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/:code",
+      "description": "Redireciona para a URL original e incrementa a contagem de acessos.",
+      "pathParams": {
+        "code": "string (4-32, [a-zA-Z0-9_-])"
+      },
+      "responses": {
+        "302": "Redirect",
+        "400": "Código inválido",
+        "404": "Link não encontrado"
+      }
+    }
+  ]
+}
